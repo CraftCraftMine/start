@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCM | Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background: radial-gradient(circle at top right, #111827, #020617); 
+            color: #f8fafc; 
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        .glass { 
+            background: rgba(255, 255, 255, 0.02); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+        }
+        .search-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .search-input:focus {
+            border-color: #ef4444;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+            outline: none;
+        }
+        /* Slider Styling */
+        .switch-toggle {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 99px;
+            position: relative;
+            cursor: pointer;
+        }
+        .switch-active {
+            position: absolute;
+            background: #ef4444;
+            border-radius: 99px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <div class="max-w-4xl mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-16 gap-4">
+            <div>
+                <h1 class="text-3xl font-black italic tracking-tighter uppercase">
+                    CRAFTCRAFT<span class="text-red-600">MINE</span>
+                </h1>
+                <div id="status-row" class="flex items-center gap-2 mt-1">
+                    <div id="status-dot" class="w-2 h-2 rounded-full bg-gray-600"></div>
+                    <span id="server-status-text" class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Checking...</span>
+                </div>
+            </div>
+            <p id="clock" class="text-2xl font-black text-white/20 font-mono tracking-tighter">00:00:00</p>
+        </div>
+
+        <div class="glass rounded-[3rem] p-8 md:p-12 mb-12 shadow-2xl border-t border-white/10">
+            <form id="search-form" action="https://search.brave.com/search" method="GET" class="relative">
+                <input type="text" name="q" id="search-box" placeholder="Suche mit Brave..." 
+                    class="search-input w-full rounded-2xl py-5 px-8 text-lg font-medium placeholder:text-gray-600">
+                <button type="submit" class="absolute right-4 top-1/2 -translate-y-1/2 bg-red-600 hover:bg-red-500 p-3 rounded-xl transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </button>
+            </form>
+
+            <div class="flex justify-center mt-8">
+                <div class="switch-toggle flex p-1 w-64 relative" onclick="toggleEngine()">
+                    <div id="slider-bg" class="switch-active w-1/2 h-[calc(100%-8px)] left-1 top-1"></div>
+                    <div class="relative z-10 w-1/2 text-center py-2 text-[10px] font-black uppercase tracking-widest pointer-events-none transition" id="label-brave">Brave</div>
+                    <div class="relative z-10 w-1/2 text-center py-2 text-[10px] font-black uppercase tracking-widest pointer-events-none text-gray-500 transition" id="label-ecosia">Ecosia</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <a href="https://craftcraftmine.net" class="glass p-6 rounded-3xl text-center hover:border-red-500/50 transition group">
+                <div class="text-2xl mb-2 group-hover:scale-110 transition">🌍</div>
+                <span class="text-[9px] font-black uppercase tracking-widest text-gray-400">Website</span>
+            </a>
+            <a href="https://www.g-portal.com" target="_blank" class="glass p-6 rounded-3xl text-center hover:border-red-500/50 transition group">
+                <div class="text-2xl mb-2 group-hover:scale-110 transition">🕹️</div>
+                <span class="text-[9px] font-black uppercase tracking-widest text-gray-400">G-Portal</span>
+            </a>
+            <a href="https://discord.com" target="_blank" class="glass p-6 rounded-3xl text-center hover:border-red-500/50 transition group">
+                <div class="text-2xl mb-2 group-hover:scale-110 transition">👾</div>
+                <span class="text-[9px] font-black uppercase tracking-widest text-gray-400">Discord</span>
+            </a>
+            <a href="#" class="glass p-6 rounded-3xl text-center hover:border-red-500/50 transition group">
+                <div class="text-2xl mb-2 group-hover:scale-110 transition">⚙️</div>
+                <span class="text-[9px] font-black uppercase tracking-widest text-gray-400">Settings</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let currentEngine = 'brave';
+
+        function toggleEngine() {
+            const form = document.getElementById('search-form');
+            const box = document.getElementById('search-box');
+            const slider = document.getElementById('slider-bg');
+            const lbBrave = document.getElementById('label-brave');
+            const lbEcosia = document.getElementById('label-ecosia');
+
+            if (currentEngine === 'brave') {
+                currentEngine = 'ecosia';
+                form.action = "https://www.ecosia.org/search";
+                box.placeholder = "Suche mit Ecosia...";
+                slider.style.left = "calc(50% - 4px)";
+                lbBrave.classList.add('text-gray-500');
+                lbEcosia.classList.remove('text-gray-500');
+            } else {
+                currentEngine = 'brave';
+                form.action = "https://search.brave.com/search";
+                box.placeholder = "Suche mit Brave...";
+                slider.style.left = "4px";
+                lbEcosia.classList.add('text-gray-500');
+                lbBrave.classList.remove('text-gray-500');
+            }
+        }
+
+        // Clock
+        setInterval(() => {
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString('de-DE');
+        }, 1000);
+
+        // Minecraft Status Check
+        async function checkServer() {
+            try {
+                const res = await fetch('https://api.mcstatus.io/v2/status/java/75.119.141.215:30485');
+                const data = await res.json();
+                const dot = document.getElementById('status-dot');
+                const text = document.getElementById('server-status-text');
+
+                if(data.online) {
+                    dot.className = "w-2 h-2 rounded-full bg-green-500 shadow-[0_0_10px_#22c55e]";
+                    text.innerText = `${data.players.online}/${data.players.max} Online`;
+                    text.classList.replace('text-gray-500', 'text-green-500');
+                } else {
+                    dot.className = "w-2 h-2 rounded-full bg-red-600 shadow-[0_0_10px_#ef4444]";
+                    text.innerText = `Server Offline`;
+                    text.classList.replace('text-gray-500', 'text-red-600');
+                }
+            } catch(e) { console.log("Status API down"); }
+        }
+        checkServer();
+        setInterval(checkServer, 30000);
+    </script>
+</body>
+</html>
